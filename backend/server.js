@@ -1,3 +1,4 @@
+/* global process */
 
 require('dotenv').config();
 
@@ -12,7 +13,7 @@ const startServer = async () => {
     try {
         await connectDB();
 
-        // Insert cars if they do not already exist
+        // Check and insert cars into MongoDB
         for (const car of cars) {
             await Car.updateOne(
                 { id: car.id },
