@@ -5,6 +5,7 @@ import About from "./Pages/About";
 import Cars from "./Pages/Cars";
 import CarDetails from "./Pages/CarDetails";
 import Login from "./Pages/Login";
+import Contact from "./pages/contact";
 import "./App.css";
 
 const carsData = [
@@ -88,7 +89,7 @@ function Home() {
                     <a href="#home">Home</a>
                     <Link to="/cars">Cars & Jeeps</Link>
                     <Link to="/about">About Us</Link>
-                    <a href="#contact">Contact</a>
+                   <Link to="/contact">Contact</Link>
                 </nav>
 
                 <div className="auth-buttons">
@@ -260,6 +261,7 @@ export default function App() {
             <Route path="/cars" element={<Cars />} />
             <Route path="/cars/:id" element={<CarDetails />} />
             <Route path="/login" element={<Login />} />
+            <Route path="/contact" element={<Contact />} />
         </Routes>
     );
 }
