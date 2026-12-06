@@ -96,7 +96,7 @@ function Contact() {
         </form>
 
         <div className="contact-footer">
-          <p>Need urgent help? Reach us directly via email at <strong>support@rentacar.com</strong></p>
+         <p>Need urgent help? Reach us directly via email at <a href="mailto:support@rentacar.com" style={{ color: '#2b6cb0', fontWeight: 'bold', textDecoration: 'underline' }}>support@rentacar.com</a></p>
         </div>
       </div>
     </div>
