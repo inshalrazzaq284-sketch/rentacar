@@ -1,9 +1,14 @@
-const mongoose = require('mongoose');
 
-const contactSchema = new mongoose.Schema({
-  fullName: { type: String, required: true },
-  email: { type: String, required: true },
-  details: { type: String, required: true }
-}, { timestamps: true });
+const express = require("express");
 
-module.exports = mongoose.model('Contact', contactSchema);
+const {
+    createContact,
+    getAllContacts
+} = require("../controllers/contactController");
+
+const router = express.Router();
+
+router.post("/", createContact);
+router.get("/", getAllContacts);
+
+module.exports = router;

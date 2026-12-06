@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 
-// Keep this data for the existing CarDetails page
+// eslint-disable-next-line react-refresh/only-export-components
 export const carsData = [
     {
         id: 1,
@@ -64,7 +64,15 @@ function Cars() {
     const [cars, setCars] = useState([]);
     const [search, setSearch] = useState("");
     const [category, setCategory] = useState("All");
-    const [selectedCarName, setSelectedCarName] = useState("");
+
+    // Booking form states
+    const [selectedCar, setSelectedCar] = useState(null);
+    const [customerName, setCustomerName] = useState("");
+    const [customerEmail, setCustomerEmail] = useState("");
+    const [pickupDate, setPickupDate] = useState("");
+    const [returnDate, setReturnDate] = useState("");
+    const [bookingMessage, setBookingMessage] = useState("");
+
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
@@ -100,15 +108,69 @@ function Cars() {
         return matchesSearch && matchesCategory;
     });
 
-    const handleRentClick = (carTitle) => {
-        setSelectedCarName(carTitle);
+    // Open booking form
+    const handleRentClick = (car) => {
+        setSelectedCar(car);
+        setBookingMessage("");
+        setCustomerName("");
+        setCustomerEmail("");
+        setPickupDate("");
+        setReturnDate("");
+    };
+
+    // Submit booking to backend
+    const handleBookingSubmit = async (e) => {
+        e.preventDefault();
+
+        if (new Date(returnDate) <= new Date(pickupDate)) {
+            setBookingMessage("Return date must be after pickup date.");
+            return;
+        }
+
+        try {
+            const response = await fetch("/api/bookings", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    carId: selectedCar.id,
+                    carName: selectedCar.title,
+                    customerName,
+                    customerEmail,
+                    pickupDate,
+                    returnDate
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || "Booking failed.");
+            }
+
+            setBookingMessage("Booking created successfully!");
+
+            setSelectedCar(null);
+            setCustomerName("");
+            setCustomerEmail("");
+            setPickupDate("");
+            setReturnDate("");
+
+        } catch (error) {
+            setBookingMessage(
+                error.message || "Unable to create booking."
+            );
+        }
     };
 
     return (
         <section id="cars" className="cars-section">
+
             <h2>Our Vehicle Fleet ({filteredCars.length} Available)</h2>
 
             <div className="filter-section">
+
                 <input
                     type="text"
                     placeholder="Search car by name..."
@@ -125,29 +187,41 @@ function Cars() {
                     <option value="SUV">SUV</option>
                     <option value="Jeep">Jeep</option>
                 </select>
+
             </div>
 
             {loading && <p>Loading cars...</p>}
+
             {error && <p>{error}</p>}
 
             <div className="cars-grid">
+
                 {filteredCars.map((car) => (
+
                     <div key={car.id} className="car-card">
-                        <span className="car-type-badge">{car.type}</span>
+
+                        <span className="car-type-badge">
+                            {car.type}
+                        </span>
 
                         <img src={car.image} alt={car.title} />
 
                         <h3>{car.title}</h3>
 
-                        <p className="car-desc">{car.description}</p>
+                        <p className="car-desc">
+                            {car.description}
+                        </p>
 
                         <div className="car-specs">
+
                             {car.specs.map((spec, index) => (
                                 <span key={index}>{spec}</span>
                             ))}
+
                         </div>
 
                         <div className="card-footer">
+
                             <p className="price">{car.price}</p>
 
                             <Link
@@ -159,26 +233,98 @@ function Cars() {
 
                             <button
                                 className="btn-book"
-                                onClick={() => handleRentClick(car.title)}
+                                onClick={() => handleRentClick(car)}
                             >
                                 Rent Now
                             </button>
+
                         </div>
+
                     </div>
+
                 ))}
+
             </div>
 
             {!loading && !error && filteredCars.length === 0 && (
                 <p>No cars found. Try another search.</p>
             )}
 
-            {selectedCarName && (
+            {/* Booking Form */}
+
+            {selectedCar && (
+
+                <form
+                    className="booking-form"
+                    onSubmit={handleBookingSubmit}
+                >
+
+                    <h2>Book Your Car</h2>
+
+                    <h3>{selectedCar.title}</h3>
+
+                    <p>{selectedCar.price}</p>
+
+                    <input
+                        type="text"
+                        placeholder="Your Name"
+                        value={customerName}
+                        onChange={(e) => setCustomerName(e.target.value)}
+                        required
+                    />
+
+                    <input
+                        type="email"
+                        placeholder="Your Email"
+                        value={customerEmail}
+                        onChange={(e) => setCustomerEmail(e.target.value)}
+                        required
+                    />
+
+                    <label>Pickup Date</label>
+
+                    <input
+                        type="date"
+                        value={pickupDate}
+                        min={new Date().toISOString().split("T")[0]}
+                        onChange={(e) => setPickupDate(e.target.value)}
+                        required
+                    />
+
+                    <label>Return Date</label>
+
+                    <input
+                        type="date"
+                        value={returnDate}
+                        min={pickupDate || new Date().toISOString().split("T")[0]}
+                        onChange={(e) => setReturnDate(e.target.value)}
+                        required
+                    />
+
+                    <button type="submit">
+                        Confirm Booking
+                    </button>
+
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setSelectedCar(null);
+                            setBookingMessage("");
+                        }}
+                    >
+                        Cancel
+                    </button>
+
+                </form>
+
+            )}
+
+            {bookingMessage && (
                 <div className="success-msg">
-                    Success! Booking request for{" "}
-                    <strong>{selectedCarName}</strong>{" "}
-                    has been received successfully!
+                    {bookingMessage}
                 </div>
             )}
+
         </section>
     );
 }
