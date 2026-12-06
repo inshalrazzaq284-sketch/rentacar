@@ -1,8 +1,9 @@
-import express from 'express';
-import { createContact, getAllContacts } from '../controllers/contactController.js';
+const mongoose = require('mongoose');
 
-const router = express.Router();
-router.post('/', createContact);
-router.get('/', getAllContacts);
+const contactSchema = new mongoose.Schema({
+  fullName: { type: String, required: true },
+  email: { type: String, required: true },
+  details: { type: String, required: true }
+}, { timestamps: true });
 
-export default router;
+module.exports = mongoose.model('Contact', contactSchema);
