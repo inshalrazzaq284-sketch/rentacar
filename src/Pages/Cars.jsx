@@ -60,19 +60,10 @@ export const carsData = [
     }
 ];
 
-function Cars() {
+function Cars({ onRentClick }) {
     const [cars, setCars] = useState([]);
     const [search, setSearch] = useState("");
     const [category, setCategory] = useState("All");
-
-    // Booking form states
-    const [selectedCar, setSelectedCar] = useState(null);
-    const [customerName, setCustomerName] = useState("");
-    const [customerEmail, setCustomerEmail] = useState("");
-    const [pickupDate, setPickupDate] = useState("");
-    const [returnDate, setReturnDate] = useState("");
-    const [bookingMessage, setBookingMessage] = useState("");
-
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
@@ -107,62 +98,6 @@ function Cars() {
 
         return matchesSearch && matchesCategory;
     });
-
-    // Open booking form
-    const handleRentClick = (car) => {
-        setSelectedCar(car);
-        setBookingMessage("");
-        setCustomerName("");
-        setCustomerEmail("");
-        setPickupDate("");
-        setReturnDate("");
-    };
-
-    // Submit booking to backend
-    const handleBookingSubmit = async (e) => {
-        e.preventDefault();
-
-        if (new Date(returnDate) <= new Date(pickupDate)) {
-            setBookingMessage("Return date must be after pickup date.");
-            return;
-        }
-
-        try {
-            const response = await fetch("/api/bookings", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    carId: selectedCar.id,
-                    carName: selectedCar.title,
-                    customerName,
-                    customerEmail,
-                    pickupDate,
-                    returnDate
-                })
-            });
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(data.message || "Booking failed.");
-            }
-
-            setBookingMessage("Booking created successfully!");
-
-            setSelectedCar(null);
-            setCustomerName("");
-            setCustomerEmail("");
-            setPickupDate("");
-            setReturnDate("");
-
-        } catch (error) {
-            setBookingMessage(
-                error.message || "Unable to create booking."
-            );
-        }
-    };
 
     return (
         <section id="cars" className="cars-section">
@@ -213,11 +148,9 @@ function Cars() {
                         </p>
 
                         <div className="car-specs">
-
                             {car.specs.map((spec, index) => (
                                 <span key={index}>{spec}</span>
                             ))}
-
                         </div>
 
                         <div className="card-footer">
@@ -233,7 +166,7 @@ function Cars() {
 
                             <button
                                 className="btn-book"
-                                onClick={() => handleRentClick(car)}
+                                onClick={() => onRentClick(car)}
                             >
                                 Rent Now
                             </button>
@@ -248,81 +181,6 @@ function Cars() {
 
             {!loading && !error && filteredCars.length === 0 && (
                 <p>No cars found. Try another search.</p>
-            )}
-
-            {/* Booking Form */}
-
-            {selectedCar && (
-
-                <form
-                    className="booking-form"
-                    onSubmit={handleBookingSubmit}
-                >
-
-                    <h2>Book Your Car</h2>
-
-                    <h3>{selectedCar.title}</h3>
-
-                    <p>{selectedCar.price}</p>
-
-                    <input
-                        type="text"
-                        placeholder="Your Name"
-                        value={customerName}
-                        onChange={(e) => setCustomerName(e.target.value)}
-                        required
-                    />
-
-                    <input
-                        type="email"
-                        placeholder="Your Email"
-                        value={customerEmail}
-                        onChange={(e) => setCustomerEmail(e.target.value)}
-                        required
-                    />
-
-                    <label>Pickup Date</label>
-
-                    <input
-                        type="date"
-                        value={pickupDate}
-                        min={new Date().toISOString().split("T")[0]}
-                        onChange={(e) => setPickupDate(e.target.value)}
-                        required
-                    />
-
-                    <label>Return Date</label>
-
-                    <input
-                        type="date"
-                        value={returnDate}
-                        min={pickupDate || new Date().toISOString().split("T")[0]}
-                        onChange={(e) => setReturnDate(e.target.value)}
-                        required
-                    />
-
-                    <button type="submit">
-                        Confirm Booking
-                    </button>
-
-                    <button
-                        type="button"
-                        onClick={() => {
-                            setSelectedCar(null);
-                            setBookingMessage("");
-                        }}
-                    >
-                        Cancel
-                    </button>
-
-                </form>
-
-            )}
-
-            {bookingMessage && (
-                <div className="success-msg">
-                    {bookingMessage}
-                </div>
             )}
 
         </section>

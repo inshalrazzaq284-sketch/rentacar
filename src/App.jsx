@@ -1,11 +1,9 @@
-
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Routes, Route, Link } from "react-router-dom";
 import About from "./Pages/About";
 import Cars from "./Pages/Cars";
 import CarDetails from "./Pages/CarDetails";
 import Login from "./Pages/Login";
-import Contact from "./pages/contact";
 import "./App.css";
 
 const carsData = [
@@ -65,15 +63,8 @@ const carsData = [
     }
 ];
 
-function Home() {
-    const [booked, setBooked] = useState(false);
-    const [selectedCarName, setSelectedCarName] = useState("");
+function Home({ onRentClick }) {
     const [contactSent, setContactSent] = useState(false);
-
-    const handleRentClick = (carTitle) => {
-        setSelectedCarName(carTitle);
-        setBooked(true);
-    };
 
     const handleContactSubmit = (e) => {
         e.preventDefault();
@@ -82,27 +73,6 @@ function Home() {
 
     return (
         <div className="app-container">
-            <header className="header">
-                <div className="logo">Rent n Drive</div>
-
-                <nav className="nav-links">
-                    <a href="#home">Home</a>
-                    <Link to="/cars">Cars & Jeeps</Link>
-                    <Link to="/about">About Us</Link>
-                   <Link to="/contact">Contact</Link>
-                </nav>
-
-                <div className="auth-buttons">
-                    <Link to="/login" className="btn-login">
-                        Login
-                    </Link>
-
-                    <Link to="/login" className="btn-signup">
-                        Sign Up
-                    </Link>
-                </div>
-            </header>
-
             <section id="home" className="hero-section">
                 <div className="hero-content">
                     <h1>
@@ -148,9 +118,7 @@ function Home() {
             </div>
 
             <section id="cars" className="cars-section">
-                <h2>
-                    Our Vehicle Fleet ({carsData.length} Available)
-                </h2>
+                <h2>Our Vehicle Fleet ({carsData.length} Available)</h2>
 
                 <div className="cars-grid">
                     {carsData.map((car) => (
@@ -162,9 +130,8 @@ function Home() {
                             <img src={car.image} alt={car.title} />
 
                             <h3>{car.title}</h3>
-                            <p className="car-desc">
-                                {car.description}
-                            </p>
+
+                            <p className="car-desc">{car.description}</p>
 
                             <div className="car-specs">
                                 {car.specs.map((spec, i) => (
@@ -177,9 +144,7 @@ function Home() {
 
                                 <button
                                     className="btn-book"
-                                    onClick={() =>
-                                        handleRentClick(car.title)
-                                    }
+                                    onClick={() => onRentClick(car)}
                                 >
                                     Rent Now
                                 </button>
@@ -187,14 +152,6 @@ function Home() {
                         </div>
                     ))}
                 </div>
-
-                {booked && (
-                    <div className="success-msg">
-                        Success! Booking request for{" "}
-                        <strong>{selectedCarName}</strong>{" "}
-                        has been received successfully!
-                    </div>
-                )}
             </section>
 
             <section id="contact" className="contact-section">
@@ -205,32 +162,16 @@ function Home() {
                     or vehicle bookings:
                 </p>
 
-                <form
-                    onSubmit={handleContactSubmit}
-                    className="contact-form"
-                >
-                    <input
-                        type="text"
-                        placeholder="Full Name"
-                        required
-                    />
-
-                    <input
-                        type="email"
-                        placeholder="Email Address"
-                        required
-                    />
-
+                <form onSubmit={handleContactSubmit} className="contact-form">
+                    <input type="text" placeholder="Full Name" required />
+                    <input type="email" placeholder="Email Address" required />
                     <textarea
                         rows="4"
                         placeholder="Your booking dates or inquiry details..."
                         required
                     />
 
-                    <button
-                        type="submit"
-                        className="btn-submit"
-                    >
+                    <button type="submit" className="btn-submit">
                         Submit Message
                     </button>
                 </form>
@@ -254,14 +195,237 @@ function Home() {
 }
 
 export default function App() {
+    const [selectedCar, setSelectedCar] = useState(null);
+    const [customerName, setCustomerName] = useState("");
+    const [customerEmail, setCustomerEmail] = useState("");
+    const [pickupDate, setPickupDate] = useState("");
+    const [returnDate, setReturnDate] = useState("");
+    const [bookingMessage, setBookingMessage] = useState("");
+    const [isError, setIsError] = useState(false);
+
+    const bookingFormRef = useRef(null);
+
+    const handleRentClick = (car) => {
+        setSelectedCar(car);
+        setCustomerName("");
+        setCustomerEmail("");
+        setPickupDate("");
+        setReturnDate("");
+        setBookingMessage("");
+        setIsError(false);
+    };
+
+    useEffect(() => {
+        if (bookingMessage) {
+            const timer = setTimeout(() => setBookingMessage(""), 5000);
+            return () => clearTimeout(timer);
+        }
+    }, [bookingMessage]);
+
+    const handleBookingSubmit = async (e) => {
+        e.preventDefault();
+
+        if (new Date(returnDate) <= new Date(pickupDate)) {
+            setIsError(true);
+            setBookingMessage("Return date must be after pickup date.");
+            return;
+        }
+
+        try {
+            const response = await fetch("/api/bookings", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    carId: selectedCar.id,
+                    carName: selectedCar.title,
+                    customerName,
+                    customerEmail,
+                    pickupDate,
+                    returnDate
+                })
+            });
+
+            const responseText = await response.text();
+            let data = {};
+            try {
+                data = responseText ? JSON.parse(responseText) : {};
+            } catch {
+                data = { message: responseText };
+            }
+
+            if (!response.ok) {
+                throw new Error(
+                    data.message || `Booking failed (Server status: ${response.status}).`
+                );
+            }
+
+            setIsError(false);
+            setBookingMessage(
+                data.message || `Booking confirmed for ${selectedCar.title}!`
+            );
+
+            setSelectedCar(null);
+            setCustomerName("");
+            setCustomerEmail("");
+            setPickupDate("");
+            setReturnDate("");
+        } catch (error) {
+            setIsError(true);
+            setBookingMessage(
+                error.message || "Unable to create booking."
+            );
+        }
+    };
+
+    const closeModal = () => {
+        setSelectedCar(null);
+        setBookingMessage("");
+        setIsError(false);
+    };
+
     return (
-        <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/about" element={<About />} />
-            <Route path="/cars" element={<Cars />} />
-            <Route path="/cars/:id" element={<CarDetails />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/contact" element={<Contact />} />
-        </Routes>
+        <>
+            <header className="header">
+                <div className="logo">
+                    <Link to="/">Rent n Drive</Link>
+                </div>
+
+                <nav className="nav-links">
+                    <Link to="/">Home</Link>
+                    <Link to="/cars">Cars & Jeeps</Link>
+                    <Link to="/about">About Us</Link>
+                    <Link to="/#contact">Contact</Link>
+                </nav>
+
+                <div className="auth-buttons">
+                    <Link to="/login" className="btn-login">Login</Link>
+                    <Link to="/login" className="btn-signup">Sign Up</Link>
+                </div>
+            </header>
+
+            <Routes>
+                <Route
+                    path="/"
+                    element={<Home onRentClick={handleRentClick} />}
+                />
+                <Route path="/about" element={<About />} />
+                <Route
+                    path="/cars"
+                    element={<Cars onRentClick={handleRentClick} />}
+                />
+                <Route path="/cars/:id" element={<CarDetails />} />
+                <Route path="/login" element={<Login />} />
+            </Routes>
+
+            {/* Professional Modal Overlay for Booking Form */}
+            {selectedCar && (
+                <div className="booking-modal-overlay" onClick={closeModal}>
+                    <form
+                        ref={bookingFormRef}
+                        className="booking-form-card"
+                        onSubmit={handleBookingSubmit}
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <button
+                            type="button"
+                            className="modal-close-btn"
+                            onClick={closeModal}
+                            aria-label="Close booking form"
+                        >
+                            &times;
+                        </button>
+
+                        <div className="booking-car-summary">
+                            {selectedCar.image && (
+                                <img
+                                    src={selectedCar.image}
+                                    alt={selectedCar.title}
+                                    className="booking-car-thumb"
+                                />
+                            )}
+                            <div>
+                                <span className="booking-badge">Reserve Vehicle</span>
+                                <h2>{selectedCar.title}</h2>
+                                <p className="booking-price">{selectedCar.price}</p>
+                            </div>
+                        </div>
+
+                        {bookingMessage && (
+                            <div className={`booking-alert ${isError ? "error" : "success"}`}>
+                                {bookingMessage}
+                            </div>
+                        )}
+
+                        <div className="booking-grid">
+                            <div className="form-group">
+                                <label>Full Name</label>
+                                <input
+                                    type="text"
+                                    placeholder="e.g. Inshal Razzaq"
+                                    value={customerName}
+                                    onChange={(e) => setCustomerName(e.target.value)}
+                                    required
+                                />
+                            </div>
+
+                            <div className="form-group">
+                                <label>Email Address</label>
+                                <input
+                                    type="email"
+                                    placeholder="e.g. name@example.com"
+                                    value={customerEmail}
+                                    onChange={(e) => setCustomerEmail(e.target.value)}
+                                    required
+                                />
+                            </div>
+
+                            <div className="form-group">
+                                <label>Pickup Date</label>
+                                <input
+                                    type="date"
+                                    value={pickupDate}
+                                    min={new Date().toISOString().split("T")[0]}
+                                    onChange={(e) => setPickupDate(e.target.value)}
+                                    required
+                                />
+                            </div>
+
+                            <div className="form-group">
+                                <label>Return Date</label>
+                                <input
+                                    type="date"
+                                    value={returnDate}
+                                    min={pickupDate || new Date().toISOString().split("T")[0]}
+                                    onChange={(e) => setReturnDate(e.target.value)}
+                                    required
+                                />
+                            </div>
+                        </div>
+
+                        <div className="booking-actions">
+                            <button
+                                type="button"
+                                className="btn-cancel-booking"
+                                onClick={closeModal}
+                            >
+                                Cancel
+                            </button>
+                            <button type="submit" className="btn-confirm-booking">
+                                Confirm Booking
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            )}
+
+            {/* Floating Toast Notification after Booking */}
+            {!selectedCar && bookingMessage && (
+                <div className={`booking-toast ${isError ? "error" : "success"}`}>
+                    {bookingMessage}
+                </div>
+            )}
+        </>
     );
 }

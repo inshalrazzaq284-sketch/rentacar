@@ -1,4 +1,4 @@
-/* global process */
+/* global require, process */
 
 require('dotenv').config();
 
@@ -13,12 +13,13 @@ const startServer = async () => {
     try {
         await connectDB();
 
-        // Check and insert cars into MongoDB
+        // Insert cars if they do not already exist
         for (const car of cars) {
             await Car.updateOne(
                 { id: car.id },
                 { $setOnInsert: car },
                 { upsert: true }
+
             );
         }
 
@@ -34,4 +35,4 @@ const startServer = async () => {
     }
 };
 
-startServer();
+void startServer();
