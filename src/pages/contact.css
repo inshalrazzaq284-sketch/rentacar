@@ -73,7 +73,7 @@
 .input-group input,
 .input-group textarea {
     width: 100%;
-    padding: 14px 14px 14px 42px;
+    padding: 14px 14px 14px 45px !important;
     border: 1.5px solid #e2e8f0;
     border-radius: 10px;
     font-size: 15px;
