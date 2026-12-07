@@ -73,22 +73,6 @@ function Home({ onRentClick }) {
 
     return (
         <div className="app-container">
-            <header className="header">
-                <div className="logo">Rent n Drive</div>
-
-                <nav className="nav-links">
-                    <a href="#home">Home</a>
-                    <Link to="/cars">Cars & Jeeps</Link>
-                    <Link to="/about">About Us</Link>
-                    <a href="#contact">Contact</a>
-                </nav>
-
-                <div className="auth-buttons">
-                    <Link to="/login" className="btn-login">Login</Link>
-                    <Link to="/login" className="btn-signup">Sign Up</Link>
-                </div>
-            </header>
-
             <section id="home" className="hero-section">
                 <div className="hero-content">
                     <h1>
@@ -263,21 +247,30 @@ export default function App() {
                 })
             });
 
-            const data = await response.json();
+            const responseText = await response.text();
+            let data = {};
+            try {
+                data = responseText ? JSON.parse(responseText) : {};
+            } catch {
+                data = { message: responseText };
+            }
 
             if (!response.ok) {
-                throw new Error(data.message || "Booking failed.");
+                throw new Error(
+                    data.message || `Booking failed (Server status: ${response.status}).`
+                );
             }
 
             setIsError(false);
-            setBookingMessage(`Booking confirmed for ${selectedCar.title}!`);
+            setBookingMessage(
+                data.message || `Booking confirmed for ${selectedCar.title}!`
+            );
 
             setSelectedCar(null);
             setCustomerName("");
             setCustomerEmail("");
             setPickupDate("");
             setReturnDate("");
-
         } catch (error) {
             setIsError(true);
             setBookingMessage(
@@ -294,6 +287,24 @@ export default function App() {
 
     return (
         <>
+            <header className="header">
+                <div className="logo">
+                    <Link to="/">Rent n Drive</Link>
+                </div>
+
+                <nav className="nav-links">
+                    <Link to="/">Home</Link>
+                    <Link to="/cars">Cars & Jeeps</Link>
+                    <Link to="/about">About Us</Link>
+                    <Link to="/#contact">Contact</Link>
+                </nav>
+
+                <div className="auth-buttons">
+                    <Link to="/login" className="btn-login">Login</Link>
+                    <Link to="/login" className="btn-signup">Sign Up</Link>
+                </div>
+            </header>
+
             <Routes>
                 <Route
                     path="/"

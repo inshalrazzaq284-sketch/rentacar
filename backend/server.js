@@ -19,6 +19,7 @@ const startServer = async () => {
                 { id: car.id },
                 { $setOnInsert: car },
                 { upsert: true }
+
             );
         }
 
