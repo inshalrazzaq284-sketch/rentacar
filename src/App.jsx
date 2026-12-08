@@ -1,9 +1,11 @@
+
 import { useState, useRef, useEffect } from "react";
 import { Routes, Route, Link } from "react-router-dom";
 import About from "./Pages/About";
 import Cars from "./Pages/Cars";
 import CarDetails from "./Pages/CarDetails";
 import Login from "./Pages/Login";
+import Contact from "./Pages/Contact";
 import "./App.css";
 
 const carsData = [
@@ -64,25 +66,22 @@ const carsData = [
 ];
 
 function Home({ onRentClick }) {
-    const [contactSent, setContactSent] = useState(false);
-
-    const handleContactSubmit = (e) => {
-        e.preventDefault();
-        setContactSent(true);
-    };
-
     return (
         <div className="app-container">
+
+            {/* HERO SECTION */}
             <section id="home" className="hero-section">
                 <div className="hero-content">
                     <h1>
                         Find Your Perfect Car<br />
                         for Every Journey
                     </h1>
+
                     <p>
                         Choose your perfect car or SUV and enjoy an easy,
                         luxury, and comfortable rental experience.
                     </p>
+
                     <Link to="/cars" className="btn-browse">
                         Browse Fleet
                     </Link>
@@ -96,33 +95,14 @@ function Home({ onRentClick }) {
                 </div>
             </section>
 
-            <div className="search-bar-card">
-                <div className="search-field">
-                    <label>Pick-up Location</label>
-                    <input type="text" placeholder="City or Airport name" />
-                </div>
-
-                <div className="search-field">
-                    <label>Pick-up Date</label>
-                    <input type="date" />
-                </div>
-
-                <div className="search-field">
-                    <label>Return Date</label>
-                    <input type="date" />
-                </div>
-
-                <button className="btn-search">
-                    Search Vehicles
-                </button>
-            </div>
-
+            {/* VEHICLE FLEET */}
             <section id="cars" className="cars-section">
                 <h2>Our Vehicle Fleet ({carsData.length} Available)</h2>
 
                 <div className="cars-grid">
                     {carsData.map((car) => (
                         <div key={car.id} className="car-card">
+
                             <span className="car-type-badge">
                                 {car.type}
                             </span>
@@ -131,7 +111,9 @@ function Home({ onRentClick }) {
 
                             <h3>{car.title}</h3>
 
-                            <p className="car-desc">{car.description}</p>
+                            <p className="car-desc">
+                                {car.description}
+                            </p>
 
                             <div className="car-specs">
                                 {car.specs.map((spec, i) => (
@@ -149,47 +131,23 @@ function Home({ onRentClick }) {
                                     Rent Now
                                 </button>
                             </div>
+
                         </div>
                     ))}
                 </div>
             </section>
 
-            <section id="contact" className="contact-section">
-                <h2>Contact & Reservation Support</h2>
+            {/* ABOUT US SECTION - ADDED */}
+            <About />
 
-                <p>
-                    Fill out the form below for any inquiries
-                    or vehicle bookings:
-                </p>
-
-                <form onSubmit={handleContactSubmit} className="contact-form">
-                    <input type="text" placeholder="Full Name" required />
-                    <input type="email" placeholder="Email Address" required />
-                    <textarea
-                        rows="4"
-                        placeholder="Your booking dates or inquiry details..."
-                        required
-                    />
-
-                    <button type="submit" className="btn-submit">
-                        Submit Message
-                    </button>
-                </form>
-
-                {contactSent && (
-                    <div className="success-msg">
-                        Thank you! Your message has been received.
-                        We will contact you soon.
-                    </div>
-                )}
-            </section>
-
+            {/* FOOTER */}
             <footer className="footer">
                 <p>
                     &copy; 2026 Rent n Drive.
                     Student Rental Project.
                 </p>
             </footer>
+
         </div>
     );
 }
@@ -248,7 +206,9 @@ export default function App() {
             });
 
             const responseText = await response.text();
+
             let data = {};
+
             try {
                 data = responseText ? JSON.parse(responseText) : {};
             } catch {
@@ -257,11 +217,13 @@ export default function App() {
 
             if (!response.ok) {
                 throw new Error(
-                    data.message || `Booking failed (Server status: ${response.status}).`
+                    data.message ||
+                    `Booking failed (Server status: ${response.status}).`
                 );
             }
 
             setIsError(false);
+
             setBookingMessage(
                 data.message || `Booking confirmed for ${selectedCar.title}!`
             );
@@ -271,8 +233,10 @@ export default function App() {
             setCustomerEmail("");
             setPickupDate("");
             setReturnDate("");
+
         } catch (error) {
             setIsError(true);
+
             setBookingMessage(
                 error.message || "Unable to create booking."
             );
@@ -287,7 +251,9 @@ export default function App() {
 
     return (
         <>
+            {/* NAVBAR */}
             <header className="header">
+
                 <div className="logo">
                     <Link to="/">Rent n Drive</Link>
                 </div>
@@ -296,38 +262,55 @@ export default function App() {
                     <Link to="/">Home</Link>
                     <Link to="/cars">Cars & Jeeps</Link>
                     <Link to="/about">About Us</Link>
-                    <Link to="/#contact">Contact</Link>
+                    <Link to="/contact">Contact</Link>
                 </nav>
 
                 <div className="auth-buttons">
-                    <Link to="/login" className="btn-login">Login</Link>
-                    <Link to="/login" className="btn-signup">Sign Up</Link>
+                    <Link to="/login" className="btn-login">
+                        Login
+                    </Link>
+
+                    <Link to="/login" className="btn-signup">
+                        Sign Up
+                    </Link>
                 </div>
+
             </header>
 
+            {/* PAGE ROUTES */}
             <Routes>
                 <Route
                     path="/"
                     element={<Home onRentClick={handleRentClick} />}
                 />
+
                 <Route path="/about" element={<About />} />
+
                 <Route
                     path="/cars"
                     element={<Cars onRentClick={handleRentClick} />}
                 />
+
                 <Route path="/cars/:id" element={<CarDetails />} />
+
                 <Route path="/login" element={<Login />} />
+
+                <Route path="/contact" element={<Contact />} />
             </Routes>
 
-            {/* Professional Modal Overlay for Booking Form */}
+            {/* BOOKING MODAL */}
             {selectedCar && (
-                <div className="booking-modal-overlay" onClick={closeModal}>
+                <div
+                    className="booking-modal-overlay"
+                    onClick={closeModal}
+                >
                     <form
                         ref={bookingFormRef}
                         className="booking-form-card"
                         onSubmit={handleBookingSubmit}
                         onClick={(e) => e.stopPropagation()}
                     >
+
                         <button
                             type="button"
                             className="modal-close-btn"
@@ -338,6 +321,7 @@ export default function App() {
                         </button>
 
                         <div className="booking-car-summary">
+
                             {selectedCar.image && (
                                 <img
                                     src={selectedCar.image}
@@ -345,66 +329,96 @@ export default function App() {
                                     className="booking-car-thumb"
                                 />
                             )}
+
                             <div>
-                                <span className="booking-badge">Reserve Vehicle</span>
+                                <span className="booking-badge">
+                                    Reserve Vehicle
+                                </span>
+
                                 <h2>{selectedCar.title}</h2>
-                                <p className="booking-price">{selectedCar.price}</p>
+
+                                <p className="booking-price">
+                                    {selectedCar.price}
+                                </p>
                             </div>
+
                         </div>
 
                         {bookingMessage && (
-                            <div className={`booking-alert ${isError ? "error" : "success"}`}>
+                            <div
+                                className={`booking-alert ${
+                                    isError ? "error" : "success"
+                                }`}
+                            >
                                 {bookingMessage}
                             </div>
                         )}
 
                         <div className="booking-grid">
+
                             <div className="form-group">
                                 <label>Full Name</label>
+
                                 <input
                                     type="text"
                                     placeholder="e.g. Inshal Razzaq"
                                     value={customerName}
-                                    onChange={(e) => setCustomerName(e.target.value)}
+                                    onChange={(e) =>
+                                        setCustomerName(e.target.value)
+                                    }
                                     required
                                 />
                             </div>
 
                             <div className="form-group">
                                 <label>Email Address</label>
+
                                 <input
                                     type="email"
                                     placeholder="e.g. name@example.com"
                                     value={customerEmail}
-                                    onChange={(e) => setCustomerEmail(e.target.value)}
+                                    onChange={(e) =>
+                                        setCustomerEmail(e.target.value)
+                                    }
                                     required
                                 />
                             </div>
 
                             <div className="form-group">
                                 <label>Pickup Date</label>
+
                                 <input
                                     type="date"
                                     value={pickupDate}
                                     min={new Date().toISOString().split("T")[0]}
-                                    onChange={(e) => setPickupDate(e.target.value)}
+                                    onChange={(e) =>
+                                        setPickupDate(e.target.value)
+                                    }
                                     required
                                 />
                             </div>
 
                             <div className="form-group">
                                 <label>Return Date</label>
+
                                 <input
                                     type="date"
                                     value={returnDate}
-                                    min={pickupDate || new Date().toISOString().split("T")[0]}
-                                    onChange={(e) => setReturnDate(e.target.value)}
+                                    min={
+                                        pickupDate ||
+                                        new Date().toISOString().split("T")[0]
+                                    }
+                                    onChange={(e) =>
+                                        setReturnDate(e.target.value)
+                                    }
                                     required
                                 />
                             </div>
+
                         </div>
 
                         <div className="booking-actions">
+
                             <button
                                 type="button"
                                 className="btn-cancel-booking"
@@ -412,20 +426,31 @@ export default function App() {
                             >
                                 Cancel
                             </button>
-                            <button type="submit" className="btn-confirm-booking">
+
+                            <button
+                                type="submit"
+                                className="btn-confirm-booking"
+                            >
                                 Confirm Booking
                             </button>
+
                         </div>
+
                     </form>
                 </div>
             )}
 
-            {/* Floating Toast Notification after Booking */}
+            {/* BOOKING NOTIFICATION */}
             {!selectedCar && bookingMessage && (
-                <div className={`booking-toast ${isError ? "error" : "success"}`}>
+                <div
+                    className={`booking-toast ${
+                        isError ? "error" : "success"
+                    }`}
+                >
                     {bookingMessage}
                 </div>
             )}
+
         </>
     );
 }
