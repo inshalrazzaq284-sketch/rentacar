@@ -98,7 +98,6 @@ function Cars({ onRentClick }) {
                 {filteredCars.map((car) => (
                     <div key={car.id} className="car-card">
                         <span className="car-type-badge">{car.type}</span>
-
                         <img src={car.image} alt={car.title} />
 
                         <h3>{car.title}</h3>
