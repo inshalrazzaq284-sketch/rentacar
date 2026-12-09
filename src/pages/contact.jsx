@@ -121,8 +121,8 @@ function Contact() {
           <div className="contact-footer">
             <p>
               Need urgent help? Reach us directly via email at{' '}
-              <a href="mailto:support@rentacar.com">
-                support@rentacar.com
+              <a href="mailto:rentacar@gmail.com">
+               rentacar@gmail.com
               </a>
             </p>
           </div>
