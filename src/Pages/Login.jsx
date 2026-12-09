@@ -73,7 +73,7 @@ function Login() {
                 navigate("/");
             }
 
-        } catch (error) {
+        } catch  {
             alert("Cannot connect to server");
         } finally {
             setLoading(false);
