@@ -1,8 +1,11 @@
 
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import "./login.css";
 
 function Login() {
+    const navigate = useNavigate();
+
     const [isSignUp, setIsSignUp] = useState(false);
     const [formData, setFormData] = useState({
         name: "",
@@ -65,7 +68,11 @@ function Login() {
                     ...formData,
                     password: ""
                 });
+
+                // Successful login: Go to Home Page
+                navigate("/");
             }
+
         } catch (error) {
             alert("Cannot connect to server");
         } finally {
