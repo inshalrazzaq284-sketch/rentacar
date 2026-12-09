@@ -137,7 +137,7 @@ function Home({ onRentClick }) {
                 </div>
             </section>
 
-            {/* ABOUT US SECTION - ADDED */}
+            {/* ABOUT US SECTION */}
             <About />
 
             {/* FOOTER */}
@@ -153,6 +153,15 @@ function Home({ onRentClick }) {
 }
 
 export default function App() {
+
+    const [loggedInUser, setLoggedInUser] = useState(() => {
+        try {
+            return JSON.parse(localStorage.getItem("loggedInUser")) || null;
+        } catch {
+            return null;
+        }
+    });
+
     const [selectedCar, setSelectedCar] = useState(null);
     const [customerName, setCustomerName] = useState("");
     const [customerEmail, setCustomerEmail] = useState("");
@@ -162,6 +171,11 @@ export default function App() {
     const [isError, setIsError] = useState(false);
 
     const bookingFormRef = useRef(null);
+
+    const handleLogout = () => {
+        localStorage.removeItem("loggedInUser");
+        setLoggedInUser(null);
+    };
 
     const handleRentClick = (car) => {
         setSelectedCar(car);
@@ -266,13 +280,25 @@ export default function App() {
                 </nav>
 
                 <div className="auth-buttons">
-                    <Link to="/login" className="btn-login">
-                        Login
-                    </Link>
+                    {loggedInUser ? (
+                        <button
+                            type="button"
+                            className="btn-login"
+                            onClick={handleLogout}
+                        >
+                            Logout
+                        </button>
+                    ) : (
+                        <>
+                            <Link to="/login" className="btn-login">
+                                Login
+                            </Link>
 
-                    <Link to="/login" className="btn-signup">
-                        Sign Up
-                    </Link>
+                            <Link to="/login" className="btn-signup">
+                                Sign Up
+                            </Link>
+                        </>
+                    )}
                 </div>
 
             </header>
@@ -293,7 +319,20 @@ export default function App() {
 
                 <Route path="/cars/:id" element={<CarDetails />} />
 
-                <Route path="/login" element={<Login />} />
+                <Route
+                    path="/login"
+                    element={
+                        <Login
+                            onLoginSuccess={(user) => {
+                                localStorage.setItem(
+                                    "loggedInUser",
+                                    JSON.stringify(user)
+                                );
+                                setLoggedInUser(user);
+                            }}
+                        />
+                    }
+                />
 
                 <Route path="/contact" element={<Contact />} />
             </Routes>
@@ -453,5 +492,4 @@ export default function App() {
 
         </>
     );
-
 }

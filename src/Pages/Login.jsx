@@ -3,16 +3,18 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./login.css";
 
-function Login() {
+function Login({ onLoginSuccess }) {
     const navigate = useNavigate();
 
     const [isSignUp, setIsSignUp] = useState(false);
+
     const [formData, setFormData] = useState({
         name: "",
         email: "",
         contact: "",
         password: ""
     });
+
     const [loading, setLoading] = useState(false);
 
     const handleChange = (e) => {
@@ -57,23 +59,31 @@ function Login() {
 
             if (isSignUp) {
                 setIsSignUp(false);
+
                 setFormData({
                     name: "",
                     email: "",
                     contact: "",
                     password: ""
                 });
+
             } else {
+
+                // Save logged-in user in App.jsx
+                if (onLoginSuccess && result.user) {
+                    onLoginSuccess(result.user);
+                }
+
                 setFormData({
                     ...formData,
                     password: ""
                 });
 
-                // Successful login: Go to Home Page
+                // Go to Home Page
                 navigate("/");
             }
 
-        } catch  {
+        } catch {
             alert("Cannot connect to server");
         } finally {
             setLoading(false);
@@ -82,22 +92,36 @@ function Login() {
 
     return (
         <div className="page-wrapper">
+
             <div className="auth-card">
+
                 <div className="brand-header">
-                    <span className="car-badge">RENT A CAR</span>
-                    <h2>{isSignUp ? "Create an Account" : "Welcome Back"}</h2>
+
+                    <span className="car-badge">
+                        RENT A CAR
+                    </span>
+
+                    <h2>
+                        {isSignUp
+                            ? "Create an Account"
+                            : "Welcome Back"}
+                    </h2>
+
                     <p className="subtitle">
                         {isSignUp
                             ? "Sign up to book your dream ride today"
                             : "Sign in to manage your car bookings"}
                     </p>
+
                 </div>
 
                 <form onSubmit={handleSubmit} className="auth-form">
+
                     {isSignUp && (
                         <>
                             <div className="form-group">
                                 <label>Full Name</label>
+
                                 <input
                                     type="text"
                                     name="name"
@@ -110,6 +134,7 @@ function Login() {
 
                             <div className="form-group">
                                 <label>Contact Number</label>
+
                                 <input
                                     type="tel"
                                     name="contact"
@@ -124,6 +149,7 @@ function Login() {
 
                     <div className="form-group">
                         <label>Email Address</label>
+
                         <input
                             type="email"
                             name="email"
@@ -136,6 +162,7 @@ function Login() {
 
                     <div className="form-group">
                         <label>Password</label>
+
                         <input
                             type="password"
                             name="password"
@@ -158,19 +185,25 @@ function Login() {
                                 ? "Sign Up"
                                 : "Sign In"}
                     </button>
+
                 </form>
 
                 <div className="switch-box">
+
                     <p>
                         {isSignUp
                             ? "Already have an account?"
                             : "Don't have an account?"}{" "}
+
                         <span onClick={() => setIsSignUp(!isSignUp)}>
                             {isSignUp ? "Sign In" : "Sign Up"}
                         </span>
                     </p>
+
                 </div>
+
             </div>
+
         </div>
     );
 }
